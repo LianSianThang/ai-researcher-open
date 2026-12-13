@@ -1,0 +1,35 @@
+{
+  "name": "ai-researcher-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tauri 2 desktop shell for AI Researcher Open.",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "dev:backend": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-backend.ps1",
+    "package:sidecar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-sidecar.ps1"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.90.2",
+    "@tauri-apps/api": "^2.9.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

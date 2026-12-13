@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage.xml
+htmlcov/
+
+# Runtime data and secrets
+data/
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+
+# Tauri / frontend
+node_modules/
+dist/
+target/
+frontend/src-tauri/target/
+frontend/src-tauri/binaries/
+frontend/src-tauri/sidecar/
+frontend/src-tauri/gen/
+backend/build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
