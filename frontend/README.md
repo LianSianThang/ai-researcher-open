@@ -81,23 +81,37 @@ server/HMR socket. The desktop-only CORS defaults include `tauri.localhost`,
 
 ## Packaging a release
 
+Windows (PowerShell):
+
 ```powershell
 npm.cmd run package:sidecar
 npm.cmd run tauri:build
 ```
 
+macOS (bash, from the repository root with a `.venv`):
+
+```bash
+npm run package:sidecar:unix
+npm run tauri:build -- --bundles app,dmg
+```
+
 - `package:sidecar` builds `backend/desktop_entry.py` with PyInstaller in
   onedir mode and copies the bundle to `src-tauri/sidecar/`. Tauri ships that
   folder as an app resource, and the Rust shell starts
-  `sidecar/ai-researcher-api.exe` directly. Onedir starts in a few seconds;
+  `sidecar/ai-researcher-api(.exe)` directly. Onedir starts in a few seconds;
   the older onefile format re-extracted the whole runtime on every launch.
   The folder is gitignored and rebuilt for each platform.
+- `package:sidecar:unix` is the macOS/Linux equivalent and uses
+  `.venv/bin/python`.
 - `tauri:build` runs the production Vite build and compiles the Rust shell.
-  Installers land in `src-tauri/target/release/bundle/` (MSI and NSIS on Windows).
+  Installers land in `src-tauri/target/release/bundle/` (MSI and NSIS on
+  Windows, `.app` and `.dmg` on macOS). The target list in
+  `src-tauri/tauri.conf.json` is `all`, so each host builds its native formats.
 - The bundled Python process writes its SQLite database, documents, generated
   secrets and `desktop.log` to the per-user app-data directory. Set
   `AI_RESEARCHER_DATA_DIR` before launch to relocate it (portable builds and
   tests).
+
 
 ## Checks
 

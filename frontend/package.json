@@ -14,7 +14,8 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "dev:backend": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-backend.ps1",
-    "package:sidecar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-sidecar.ps1"
+    "package:sidecar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-sidecar.ps1",
+    "package:sidecar:unix": "bash scripts/package-sidecar.sh"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.2",

@@ -1,0 +1,123 @@
+version: 2.1
+
+# Desktop build pipeline for AI Researcher Open.
+#
+# Runs type checks, the frontend production build, the Python test suite and a
+# full Tauri bundle on a macOS M4 runner. The macOS job produces an unsigned
+# Apple-silicon .app/.dmg pair; Windows installers are built locally and
+# attached to the GitHub release.
+#
+# Free-plan macOS credits: 30,000/month (~150 minutes on m4pro.medium).
+
+jobs:
+  macOS:
+    macos:
+      xcode: 26.6
+    resource_class: m4pro.medium
+    environment:
+      CARGO_TERM_COLOR: always
+      CI: "true"
+    steps:
+      - checkout
+
+      - restore_cache:
+          keys:
+            - v1-npm-{{ checksum "frontend/package-lock.json" }}
+            - v1-pip-{{ checksum "backend/requirements.txt" }}
+
+      - run:
+          name: Show toolchain versions
+          command: |
+            node --version || true
+            npm --version || true
+            python3 --version || true
+            cargo --version || true
+            rustc --version || true
+
+      - run:
+          name: Install Node dependencies
+          command: |
+            cd frontend
+            npm ci --no-audit --no-fund
+
+      - run:
+          name: Create Python environment
+          command: |
+            set -euo pipefail
+            PYTHON_BIN=""
+            for candidate in python3.13 python3.12 python3; do
+              if command -v "$candidate" >/dev/null 2>&1; then
+                PYTHON_BIN="$candidate"
+                break
+              fi
+            done
+            if [ -z "$PYTHON_BIN" ]; then
+              echo "No Python interpreter found" >&2
+              exit 1
+            fi
+            "$PYTHON_BIN" -m venv .venv
+            .venv/bin/python -m pip install --upgrade pip
+            .venv/bin/python -m pip install -r backend/requirements.txt "pyinstaller>=6.11,<7"
+            .venv/bin/python --version
+
+      - run:
+          name: Frontend typecheck and build
+          command: |
+            cd frontend
+            npm run typecheck
+            npm run build
+
+      - run:
+          name: Backend tests
+          command: |
+            cd backend
+            ../.venv/bin/python -m pytest
+
+      - run:
+          name: Package Python sidecar
+          command: |
+            cd frontend
+            npm run package:sidecar:unix
+
+      - run:
+          name: Bundle Tauri app and DMG
+          no_output_timeout: 30m
+          command: |
+            cd frontend
+            npm run tauri:build -- --bundles app,dmg
+
+      - run:
+          name: Collect bundle inventory
+          command: |
+            set -euo pipefail
+            bundle_dir="frontend/src-tauri/target/release/bundle"
+            find "$bundle_dir" -maxdepth 2 -type f -name '*.dmg' -print
+            find "$bundle_dir" -maxdepth 2 -type d -name '*.app' -print
+            for dmg in "$bundle_dir"/dmg/*.dmg; do
+              [ -e "$dmg" ] || continue
+              shasum -a 256 "$dmg"
+            done | tee "$bundle_dir/SHA256SUMS-macos.txt"
+            du -sh "$bundle_dir"/* || true
+
+      - store_artifacts:
+          path: frontend/src-tauri/target/release/bundle/dmg
+          destination: macos-dmg
+
+      - store_artifacts:
+          path: frontend/src-tauri/target/release/bundle/macos
+          destination: macos-app
+
+      - save_cache:
+          key: v1-npm-{{ checksum "frontend/package-lock.json" }}
+          paths:
+            - ~/.npm
+
+      - save_cache:
+          key: v1-pip-{{ checksum "backend/requirements.txt" }}
+          paths:
+            - ~/.cache/pip
+
+workflows:
+  desktop:
+    jobs:
+      - macOS

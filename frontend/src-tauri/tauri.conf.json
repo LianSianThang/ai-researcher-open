@@ -30,7 +30,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis"],
+    "targets": "all",
     "category": "Education",
     "shortDescription": "Local-first AI research companion",
     "longDescription": "Search scholarly sources, ingest PDFs, ask grounded questions, run multi-agent debates and export Harvard-cited research. All research data stays on this machine.",
